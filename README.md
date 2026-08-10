@@ -7,7 +7,8 @@
 
 <!-- Badges -->
 <p>
-  <img src="https://img.shields.io/badge/Node.js-18+-339933?style=for-the-badge&logo=node.js&logoColor=white" />
+  <img src="https://github.com/pranavreddy1721/task-manager/actions/workflows/backend-ci.yml/badge.svg" />
+  <img src="https://img.shields.io/badge/Node.js-20+-339933?style=for-the-badge&logo=node.js&logoColor=white" />
   <img src="https://img.shields.io/badge/Express-4.19-000000?style=for-the-badge&logo=express&logoColor=white" />
   <img src="https://img.shields.io/badge/MongoDB-Atlas-47A248?style=for-the-badge&logo=mongodb&logoColor=white" />
   <img src="https://img.shields.io/badge/JWT-Auth-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white" />
@@ -17,13 +18,14 @@
   <img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white" />
   <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" />
   <img src="https://img.shields.io/badge/bcrypt-Password%20Hash-FF6B6B?style=for-the-badge&logo=letsencrypt&logoColor=white" />
+  <img src="https://img.shields.io/badge/Jest-Testing-C21325?style=for-the-badge&logo=jest&logoColor=white" />
   <img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" />
 </p>
 
 <br/>
 
 > **A full-stack task management web app —**
-> secure JWT authentication, complete CRUD operations, and a clean, framework-free frontend, deployed live end to end.
+> secure JWT authentication, complete CRUD operations, an automated Jest/Supertest test suite running in CI, and a clean, framework-free frontend, deployed live end to end.
 
 <br/>
 
@@ -42,6 +44,7 @@
 - [🗄️ Database Schema](#️-database-schema)
 - [🔌 API Endpoints](#-api-endpoints)
 - [🔐 Authentication Flow](#-authentication-flow)
+- [🧪 Testing & CI/CD](#-testing--cicd)
 - [⚙️ Environment Variables](#️-environment-variables)
 - [🚀 Getting Started](#-getting-started)
 - [☁️ Deployment](#️-deployment)
@@ -142,6 +145,15 @@
 | **dotenv** | Loads environment variables from `.env` |
 | **Nodemon** | Auto-restart server on file change (dev only) |
 
+### 🧪 Testing & CI/CD
+
+| Technology | Purpose |
+|---|---|
+| **Jest** | Test runner & assertion library |
+| **Supertest** | HTTP assertions against the Express app |
+| **mongodb-memory-server** | Spins up an in-memory MongoDB instance for isolated tests |
+| **GitHub Actions** | Runs the test suite automatically on every push/PR to `backend/` |
+
 ### 🗄️ Database
 
 | Technology | Purpose |
@@ -163,6 +175,9 @@
 
 ```
 task-manager/
+├── .github/
+│   └── workflows/
+│       └── backend-ci.yml           # GitHub Actions CI pipeline
 ├── backend/
 │   ├── config/
 │   │   └── db.js                    # MongoDB connection
@@ -177,7 +192,10 @@ task-manager/
 │   ├── routes/
 │   │   ├── authRoutes.js            # /api/auth/*
 │   │   └── taskRoutes.js            # /api/tasks/*
-│   ├── server.js                    # App entry point
+│   ├── tests/
+│   │   └── auth.test.js             # Jest + Supertest auth route tests
+│   ├── app.js                       # Express app (routes, middleware)
+│   ├── server.js                    # App entry point (connects DB, starts server)
 │   ├── package.json
 │   └── .env.example
 ├── frontend/
@@ -269,6 +287,29 @@ Base URL (production): `https://task-manager-api-ie3z.onrender.com/api`
 
 ---
 
+## 🧪 Testing & CI/CD
+
+The backend has an automated test suite covering the auth flow (registration, duplicate-email rejection, missing-field validation, login, and invalid-credential handling), built with **Jest** and **Supertest** against an in-memory MongoDB instance (`mongodb-memory-server`) — no real database or `.env` file needed to run tests.
+
+**Run tests locally:**
+
+```bash
+cd backend
+npm install
+npm test
+```
+
+**Continuous Integration:** every push or pull request touching `backend/**` automatically triggers [`.github/workflows/backend-ci.yml`](./.github/workflows/backend-ci.yml) on GitHub Actions, which:
+
+1. Checks out the code
+2. Sets up Node.js with npm caching
+3. Installs dependencies with `npm ci`
+4. Runs the full Jest test suite
+
+The pipeline can also be triggered manually from the **Actions** tab via `workflow_dispatch`.
+
+---
+
 ## ⚙️ Environment Variables
 
 Create a `.env` file inside `backend/`:
@@ -287,6 +328,7 @@ PORT=5000
 ```
 
 > ⚠️ **Never commit `.env` files to Git.** They are already in `.gitignore`.
+> Tests do **not** need this file — `tests/auth.test.js` sets its own `JWT_SECRET` and spins up an in-memory database.
 
 ---
 
@@ -295,7 +337,7 @@ PORT=5000
 ### Prerequisites
 
 ```bash
-node -v   # v18 or higher
+node -v   # v20 or higher
 npm -v    # v9 or higher
 ```
 
@@ -316,6 +358,12 @@ npm run dev
 ```
 
 Runs on `http://localhost:5000`
+
+**Run the test suite:**
+
+```bash
+npm test
+```
 
 ### 3. Frontend setup
 
@@ -362,6 +410,7 @@ Visit `http://localhost:5500`
 - [ ] Pagination for large task lists
 - [ ] Dark mode toggle
 - [ ] Email verification on signup
+- [ ] Expand test coverage to task CRUD routes
 
 ---
 
