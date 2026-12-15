@@ -9,13 +9,19 @@ const {
 } = require("../controllers/taskController");
 const { protect } = require("../middleware/authMiddleware");
 
-// Every route below requires a valid JWT (protect middleware runs first)
-router.route("/").post(protect, createTask).get(protect, getTasks);
+// Every route below needs a valid JWT
+router.use(protect);
 
-router
-  .route("/:id")
-  .get(protect, getTaskById)
-  .put(protect, updateTask)
-  .delete(protect, deleteTask);
+// Anything that isn't a 24-character hex id can't match a task, so skip the database
+router.param("id", (req, res, next, id) => {
+  if (!/^[a-f\d]{24}$/i.test(id)) {
+    return res.status(404).json({ message: "Task not found" });
+  }
+  next();
+});
+
+router.route("/").post(createTask).get(getTasks);
+
+router.route("/:id").get(getTaskById).put(updateTask).delete(deleteTask);
 
 module.exports = router;

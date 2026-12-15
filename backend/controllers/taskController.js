@@ -1,105 +1,90 @@
 const Task = require("../models/Task");
+const { PRIORITIES, STATUSES, isString, escapeRegex, cleanTaskInput } = require("../utils/validate");
 
-// @route  POST /api/tasks
-// @desc   CREATE a new task for the logged-in user
+// POST /api/tasks
 const createTask = async (req, res) => {
   try {
-    const { title, description, priority, dueDate } = req.body;
+    const { values, errors } = cleanTaskInput(req.body);
+    if (errors.length) return res.status(400).json({ message: errors[0] });
 
-    if (!title) {
-      return res.status(400).json({ message: "Task title is required" });
-    }
-
-    const task = await Task.create({
-      user: req.user._id, // comes from authMiddleware after verifying JWT
-      title,
-      description,
-      priority,
-      dueDate,
-    });
-
+    const task = await Task.create({ ...values, user: req.user._id });
     res.status(201).json(task);
   } catch (error) {
-    res.status(500).json({ message: "Error creating task", error: error.message });
+    console.error("Creating task failed:", error);
+    res.status(500).json({ message: "Error creating task" });
   }
 };
 
-// @route  GET /api/tasks
-// @desc   READ all tasks belonging to the logged-in user
-//         Supports optional query params: ?status=Pending  ?priority=High  ?search=keyword
+// GET /api/tasks
+// Optional query params: ?status=Pending  ?priority=High  ?search=keyword
 const getTasks = async (req, res) => {
   try {
     const { status, priority, search } = req.query;
-
     const filter = { user: req.user._id };
 
-    if (status) filter.status = status;
-    if (priority) filter.priority = priority;
-    if (search) filter.title = { $regex: search, $options: "i" }; // case-insensitive search
+    if (status !== undefined) {
+      if (!STATUSES.includes(status)) return res.status(400).json({ message: "Invalid status filter" });
+      filter.status = status;
+    }
+    if (priority !== undefined) {
+      if (!PRIORITIES.includes(priority)) return res.status(400).json({ message: "Invalid priority filter" });
+      filter.priority = priority;
+    }
+    if (search !== undefined) {
+      if (!isString(search) || search.length > 100) return res.status(400).json({ message: "Invalid search term" });
+      if (search.trim()) filter.title = { $regex: escapeRegex(search.trim()), $options: "i" };
+    }
 
     const tasks = await Task.find(filter).sort({ createdAt: -1 });
-
     res.json(tasks);
   } catch (error) {
-    res.status(500).json({ message: "Error fetching tasks", error: error.message });
+    console.error("Fetching tasks failed:", error);
+    res.status(500).json({ message: "Error fetching tasks" });
   }
 };
 
-// @route  GET /api/tasks/:id
-// @desc   READ a single task by ID
+// GET /api/tasks/:id
 const getTaskById = async (req, res) => {
   try {
     const task = await Task.findOne({ _id: req.params.id, user: req.user._id });
-
-    if (!task) {
-      return res.status(404).json({ message: "Task not found" });
-    }
+    if (!task) return res.status(404).json({ message: "Task not found" });
 
     res.json(task);
   } catch (error) {
-    res.status(500).json({ message: "Error fetching task", error: error.message });
+    console.error("Fetching task failed:", error);
+    res.status(500).json({ message: "Error fetching task" });
   }
 };
 
-// @route  PUT /api/tasks/:id
-// @desc   UPDATE a task (edit fields, mark complete/incomplete)
+// PUT /api/tasks/:id - edit fields or mark complete/incomplete
 const updateTask = async (req, res) => {
   try {
+    const { values, errors } = cleanTaskInput(req.body, { partial: true });
+    if (errors.length) return res.status(400).json({ message: errors[0] });
+
     const task = await Task.findOne({ _id: req.params.id, user: req.user._id });
+    if (!task) return res.status(404).json({ message: "Task not found" });
 
-    if (!task) {
-      return res.status(404).json({ message: "Task not found" });
-    }
-
-    const { title, description, priority, dueDate, status } = req.body;
-
-    task.title = title ?? task.title;
-    task.description = description ?? task.description;
-    task.priority = priority ?? task.priority;
-    task.dueDate = dueDate ?? task.dueDate;
-    task.status = status ?? task.status;
-
+    Object.assign(task, values);
     const updatedTask = await task.save();
     res.json(updatedTask);
   } catch (error) {
-    res.status(500).json({ message: "Error updating task", error: error.message });
+    console.error("Updating task failed:", error);
+    res.status(500).json({ message: "Error updating task" });
   }
 };
 
-// @route  DELETE /api/tasks/:id
-// @desc   DELETE a task
+// DELETE /api/tasks/:id
 const deleteTask = async (req, res) => {
   try {
     const task = await Task.findOne({ _id: req.params.id, user: req.user._id });
-
-    if (!task) {
-      return res.status(404).json({ message: "Task not found" });
-    }
+    if (!task) return res.status(404).json({ message: "Task not found" });
 
     await task.deleteOne();
     res.json({ message: "Task deleted successfully", id: req.params.id });
   } catch (error) {
-    res.status(500).json({ message: "Error deleting task", error: error.message });
+    console.error("Deleting task failed:", error);
+    res.status(500).json({ message: "Error deleting task" });
   }
 };
 

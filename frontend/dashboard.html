@@ -3,91 +3,163 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' http://localhost:5000 https:; base-uri 'self'; form-action 'self'; object-src 'none'" />
   <title>Task Manager | Dashboard</title>
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
 </head>
 <body>
-  <nav class="navbar">
-    <h1 class="logo">✅ TaskManager</h1>
-    <div class="nav-right">
-      <span id="userGreeting"></span>
-      <button id="logoutBtn" class="btn-outline">Logout</button>
+  <svg width="0" height="0" aria-hidden="true" focusable="false" class="sprite">
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-done" viewBox="0 0 24 24"><path d="M21 11.1V12a9 9 0 1 1-5.3-8.2"/><path d="M21 4l-9 9-3-3"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+  </svg>
+
+  <div class="app">
+    <aside class="side" id="side">
+      <div class="side-brand">
+        <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="10" fill="#e7f1ec"/><path d="M12 20.5l5.5 5.500L28 14.5" fill="none" stroke="#2f5648" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="12" r="3" fill="#d5a42c"/></svg>
+        <strong>Task Manager</strong>
+      </div>
+
+      <div class="side-profile">
+        <span class="side-avatar" id="avatar"></span>
+        <strong id="userName"></strong>
+        <span id="userEmail"></span>
+      </div>
+
+      <nav class="side-nav" id="nav" aria-label="Task views">
+        <span class="side-pill" id="pill"></span>
+        <button type="button" class="side-link is-active" data-view="all"><svg class="icon"><use href="#i-list"/></svg><span>All tasks</span><em id="count-all">0</em></button>
+        <button type="button" class="side-link" data-view="pending"><svg class="icon"><use href="#i-clock"/></svg><span>Pending</span><em id="count-pending">0</em></button>
+        <button type="button" class="side-link" data-view="completed"><svg class="icon"><use href="#i-done"/></svg><span>Completed</span><em id="count-completed">0</em></button>
+        <button type="button" class="side-link" data-view="high"><svg class="icon"><use href="#i-flag"/></svg><span>High priority</span><em id="count-high">0</em></button>
+      </nav>
+
+      <div class="side-foot">
+        <button type="button" class="side-foot-btn" id="logoutBtn"><svg class="icon"><use href="#i-logout"/></svg><span>Logout</span></button>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+
+    <div class="main">
+      <header class="topbar">
+        <button type="button" class="menu-btn" id="menuBtn" aria-label="Open menu"><svg class="icon"><use href="#i-menu"/></svg></button>
+        <label class="search">
+          <svg class="icon"><use href="#i-search"/></svg>
+          <span class="visually-hidden">Search tasks</span>
+          <input type="search" id="searchInput" placeholder="Search tasks by title" autocomplete="off" />
+        </label>
+        <button type="button" class="btn-brass" id="newTaskBtn"><svg class="icon"><use href="#i-plus"/></svg><span>New task</span></button>
+      </header>
+
+      <main class="content">
+        <section class="hero rise" data-i="0">
+          <div class="hero-text">
+            <small id="today"></small>
+            <h1 id="greeting"></h1>
+            <p id="heroLine">Loading your tasks...</p>
+          </div>
+          <div class="ring" role="img" aria-label="Completion progress" id="ring">
+            <svg viewBox="0 0 120 120"><circle class="ring-track" cx="60" cy="60" r="52"/><circle class="ring-bar" id="ringBar" cx="60" cy="60" r="52"/></svg>
+            <div class="ring-label"><b id="ringPercent">0%</b><span>done</span></div>
+          </div>
+        </section>
+
+        <section class="stats" aria-label="Summary">
+          <div class="stat rise" data-i="1"><span class="stat-label"><svg class="icon"><use href="#i-layers"/></svg>Total</span><b id="stat-total">0</b></div>
+          <div class="stat rise" data-i="2"><span class="stat-label"><svg class="icon"><use href="#i-clock"/></svg>Pending</span><b id="stat-pending">0</b></div>
+          <div class="stat rise" data-i="3"><span class="stat-label"><svg class="icon"><use href="#i-done"/></svg>Completed</span><b id="stat-completed">0</b></div>
+          <div class="stat rise" id="overdueTile" data-i="4"><span class="stat-label"><svg class="icon"><use href="#i-alert"/></svg>Overdue</span><b id="stat-overdue">0</b></div>
+        </section>
+
+        <section class="panel rise" data-i="5">
+          <div class="panel-head">
+            <div><h2 id="viewTitle">All tasks</h2><p id="viewCount"></p></div>
+            <label class="select-wrap">
+              <span class="visually-hidden">Filter by priority</span>
+              <select id="filterPriority">
+                <option value="">Any priority</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+            </label>
+          </div>
+          <ul class="task-list" id="taskList"></ul>
+          <div class="empty" id="emptyState" hidden>
+            <svg class="icon"><use href="#i-done"/></svg>
+            <p id="emptyTitle"></p>
+            <span id="emptyText"></span>
+          </div>
+        </section>
+      </main>
     </div>
-  </nav>
+  </div>
 
-  <main class="dashboard">
-    <!-- Add / Edit Task Form -->
-    <section class="task-form-card">
-      <h2 id="formTitle">Add New Task</h2>
-      <form id="taskForm">
-        <input type="hidden" id="taskId" />
+  <div class="overlay" id="overlay"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true" aria-labelledby="formTitle">
+    <header class="drawer-head">
+      <h2 id="formTitle">New task</h2>
+      <button type="button" class="icon-btn" id="closeDrawer" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+    </header>
+    <form id="taskForm" novalidate>
+      <label class="field"><span>Title</span><input type="text" id="title" maxlength="120" placeholder="e.g. Finish the project report" required /></label>
+      <label class="field"><span>Description</span><textarea id="description" rows="4" maxlength="1000" placeholder="Optional details"></textarea></label>
 
-        <div class="form-row">
-          <div class="form-group">
-            <label for="title">Title</label>
-            <input type="text" id="title" placeholder="e.g. Finish resume" required />
-          </div>
-
-          <div class="form-group">
-            <label for="priority">Priority</label>
-            <select id="priority">
-              <option value="Low">Low</option>
-              <option value="Medium" selected>Medium</option>
-              <option value="High">High</option>
-            </select>
-          </div>
+      <fieldset class="field">
+        <legend>Priority</legend>
+        <div class="segmented" id="prioritySeg">
+          <label><input type="radio" name="priority" value="Low" /><span>Low</span></label>
+          <label><input type="radio" name="priority" value="Medium" checked /><span>Medium</span></label>
+          <label><input type="radio" name="priority" value="High" /><span>High</span></label>
         </div>
+      </fieldset>
 
-        <div class="form-row">
-          <div class="form-group">
-            <label for="dueDate">Due Date</label>
-            <input type="date" id="dueDate" />
-          </div>
+      <div class="field-row">
+        <label class="field"><span>Due date</span><input type="date" id="dueDate" /></label>
+        <label class="field"><span>Status</span>
+          <select id="status"><option value="Pending">Pending</option><option value="Completed">Completed</option></select>
+        </label>
+      </div>
 
-          <div class="form-group">
-            <label for="status">Status</label>
-            <select id="status">
-              <option value="Pending" selected>Pending</option>
-              <option value="Completed">Completed</option>
-            </select>
-          </div>
-        </div>
+      <p class="form-error" id="formError" role="alert"></p>
+      <div class="drawer-actions">
+        <button type="button" class="btn-quiet" id="cancelBtn">Cancel</button>
+        <button type="submit" class="btn-brass" id="submitBtn">Add task</button>
+      </div>
+    </form>
+  </aside>
 
-        <div class="form-group">
-          <label for="description">Description</label>
-          <textarea id="description" rows="2" placeholder="Optional details..."></textarea>
-        </div>
+  <div class="dialog-wrap" id="confirm" hidden>
+    <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <h3 id="confirmTitle">Delete this task?</h3>
+      <p id="confirmText"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn-quiet" id="confirmNo">Keep it</button>
+        <button type="button" class="btn-danger" id="confirmYes">Delete</button>
+      </div>
+    </div>
+  </div>
 
-        <div class="form-actions">
-          <button type="submit" class="btn-primary" id="submitBtn">Add Task</button>
-          <button type="button" class="btn-outline" id="cancelEditBtn" style="display:none;">Cancel</button>
-        </div>
-      </form>
-    </section>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
 
-    <!-- Filters -->
-    <section class="filters">
-      <input type="text" id="searchInput" placeholder="🔍 Search tasks by title..." />
-      <select id="filterStatus">
-        <option value="">All Status</option>
-        <option value="Pending">Pending</option>
-        <option value="Completed">Completed</option>
-      </select>
-      <select id="filterPriority">
-        <option value="">All Priority</option>
-        <option value="Low">Low</option>
-        <option value="Medium">Medium</option>
-        <option value="High">High</option>
-      </select>
-    </section>
-
-    <!-- Task List -->
-    <section class="task-list" id="taskList">
-      <!-- Tasks get rendered here by JS -->
-      <p class="empty-state" id="emptyState">No tasks yet. Add your first task above 👆</p>
-    </section>
-  </main>
-
+  <script src="js/config.js"></script>
   <script src="js/api.js"></script>
   <script src="js/dashboard.js"></script>
 </body>

@@ -1,36 +1,29 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 
-// This middleware checks the incoming request for a valid JWT token.
-// If valid, it attaches the logged-in user to req.user and lets the request continue.
-// If invalid/missing, it blocks the request with a 401 Unauthorized.
+// Checks the Bearer token on the request. If it is valid the logged-in user is attached
+// to req.user, otherwise the request stops here with a 401.
 const protect = async (req, res, next) => {
-  let token;
-
   const authHeader = req.headers.authorization;
 
-  // Standard convention: token is sent as "Bearer <token>" in the Authorization header
-  if (authHeader && authHeader.startsWith("Bearer")) {
-    try {
-      token = authHeader.split(" ")[1];
-
-      // Verify token signature & expiry using our secret key
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-      // Fetch user from DB (excluding password) and attach to request object
-      req.user = await User.findById(decoded.id).select("-password");
-
-      if (!req.user) {
-        return res.status(401).json({ message: "User not found, token invalid" });
-      }
-
-      next(); // token valid, proceed to the actual route handler
-    } catch (error) {
-      console.error("Token verification failed:", error.message);
-      return res.status(401).json({ message: "Not authorized, token failed or expired" });
-    }
-  } else {
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
     return res.status(401).json({ message: "Not authorized, no token provided" });
+  }
+
+  try {
+    const token = authHeader.split(" ")[1];
+
+    // Only accept the algorithm we sign with, so a token can't pick its own
+    const decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
+
+    req.user = await User.findById(decoded.id);
+    if (!req.user) {
+      return res.status(401).json({ message: "Not authorized, user no longer exists" });
+    }
+
+    next();
+  } catch (error) {
+    return res.status(401).json({ message: "Not authorized, token failed or expired" });
   }
 };
 

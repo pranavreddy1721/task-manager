@@ -3,44 +3,130 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Task Manager | Login</title>
-  <link rel="stylesheet" href="css/style.css" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' http://localhost:5000 https:; base-uri 'self'; form-action 'self'; object-src 'none'" />
+  <title>Task Manager | Sign in</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/auth.css" />
 </head>
 <body>
-  <div class="auth-page">
-    <div class="auth-card">
-      <h1 class="logo">✅ TaskManager</h1>
-      <p class="subtitle">Login to manage your tasks</p>
+  <div class="access-page">
+    <span class="access-orb orb-a" aria-hidden="true"></span>
+    <span class="access-orb orb-b" aria-hidden="true"></span>
+    <span class="access-orb orb-c" aria-hidden="true"></span>
 
-      <form id="loginForm">
-        <div class="form-group">
-          <label for="email">Email</label>
-          <input type="email" id="email" placeholder="you@example.com" required />
+    <main class="access-card is-login phase-idle" id="card">
+      <svg class="access-liquid" viewBox="0 0 1000 640" preserveAspectRatio="none" aria-hidden="true"><path id="wave" /></svg>
+
+      <aside class="access-art">
+        <div class="access-brand">
+          <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="10" fill="#e7f1ec" stroke="#2f5648" stroke-width="2"/><path d="M12 20.5l5.5 5.5L28 14.5" fill="none" stroke="#2f5648" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="12" r="3" fill="#d5a42c"/></svg>
+          <div><strong>Task Manager</strong><span>Plan the day, finish the week</span></div>
+        </div>
+        <svg class="access-scene" viewBox="0 0 360 300" role="img" aria-label="A checklist, a calendar and a pencil">
+        <circle cx="188" cy="144" r="134" fill="#dcebe4" />
+        <circle cx="196" cy="150" r="96" fill="#cde2d9" />
+        <circle cx="120" cy="70" r="26" fill="#e9f3ee" />
+        <g fill="#ffffff" opacity=".7"><circle cx="82" cy="104" r="9" /><circle cx="306" cy="110" r="7" /><circle cx="258" cy="252" r="5" /><circle cx="64" cy="190" r="5" /><circle cx="228" cy="30" r="6" /></g>
+        <ellipse cx="190" cy="262" rx="118" ry="12" fill="#f4f9f6" />
+
+        <rect x="108" y="58" width="130" height="190" rx="16" fill="#fbfdfc" stroke="#b7cdc3" stroke-width="1.5" />
+        <rect x="150" y="46" width="46" height="24" rx="8" fill="#2f5648" />
+        <circle cx="173" cy="58" r="4" fill="#d5a42c" />
+
+        <g>
+          <circle cx="136" cy="102" r="10" fill="#d5a42c" /><path d="M131 102l3.5 3.5 6-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <rect x="156" y="96" width="62" height="6" rx="3" fill="#c7d9d0" /><rect x="156" y="108" width="38" height="5" rx="2.5" fill="#dbe8e1" />
+          <circle cx="136" cy="146" r="10" fill="#d5a42c" /><path d="M131 146l3.5 3.5 6-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <rect x="156" y="140" width="52" height="6" rx="3" fill="#c7d9d0" /><rect x="156" y="152" width="44" height="5" rx="2.5" fill="#dbe8e1" />
+          <circle cx="136" cy="190" r="10" fill="#fbfdfc" stroke="#2f5648" stroke-width="2" />
+          <rect x="156" y="184" width="58" height="6" rx="3" fill="#c7d9d0" /><rect x="156" y="196" width="30" height="5" rx="2.5" fill="#dbe8e1" />
+          <rect x="126" y="222" width="94" height="8" rx="4" fill="#e6efea" />
+        </g>
+
+        <g transform="rotate(6 280 190)">
+          <rect x="236" y="138" width="84" height="88" rx="12" fill="#fbfdfc" stroke="#b7cdc3" stroke-width="1.5" />
+          <path d="M236 150a12 12 0 0 1 12-12h60a12 12 0 0 1 12 12v14h-84z" fill="#2f5648" />
+          <rect x="254" y="130" width="6" height="16" rx="3" fill="#d5a42c" /><rect x="296" y="130" width="6" height="16" rx="3" fill="#d5a42c" />
+          <g fill="#c7d9d0"><circle cx="256" cy="184" r="4" /><circle cx="278" cy="184" r="4" /><circle cx="300" cy="184" r="4" /><circle cx="256" cy="206" r="4" /><circle cx="300" cy="206" r="4" /></g>
+          <circle cx="278" cy="206" r="9" fill="#d5a42c" />
+        </g>
+
+        <g transform="rotate(-38 70 232)">
+          <rect x="30" y="226" width="86" height="14" rx="3" fill="#d5a42c" />
+          <polygon points="116,226 138,233 116,240" fill="#f3dfb0" />
+          <polygon points="130,230.500 138,233 130,235.5" fill="#274a3d" />
+          <rect x="30" y="226" width="14" height="14" rx="3" fill="#274a3d" />
+        </g>
+
+        <path d="M52 168c-14-26 2-52 24-60 12 22 8 48-12 62z" fill="#5d9a7f" />
+        <path d="M64 172c-1-22 4-42 12-62" stroke="#3f7563" stroke-width="2" fill="none" stroke-linecap="round" />
+        <g stroke="#d5a42c" stroke-width="2" stroke-linecap="round"><path d="M44 56v10M39 61h10" /><path d="M326 70v8M322 74h8" /><path d="M214 28v8M210 32h8" /></g>
+      </svg>
+        <p class="access-legal">&copy; 2026 Task Manager</p>
+      </aside>
+
+      <section class="access-slot">
+        <div class="access-mobile-brand"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="10" fill="#e7f1ec" stroke="#2f5648" stroke-width="2"/><path d="M12 20.5l5.5 5.5L28 14.5" fill="none" stroke="#2f5648" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="12" r="3" fill="#d5a42c"/></svg><strong>Task Manager</strong></div>
+
+        <div class="access-form on" id="loginPane">
+          <form id="loginForm" novalidate>
+            <h1 class="access-title">Login</h1>
+            <p class="access-lead">Sign in to see what's on your plate.</p>
+
+            <label class="access-label" for="loginEmail">Email</label>
+            <input class="access-input" id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com" required />
+
+            <label class="access-label" for="loginPassword">Password</label>
+            <div class="access-field">
+              <input class="access-input has-toggle" id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password" required />
+              <button type="button" class="access-eye" data-toggle="loginPassword" aria-label="Show password"><svg class="icon" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+
+            <p class="access-message" id="loginMsg" role="alert"></p>
+            <button type="submit" class="access-btn" id="loginBtn">Sign in</button>
+            <p class="access-switch">Don't have an account?<button type="button" data-mode="register">Create one</button></p>
+          </form>
         </div>
 
-        <div class="form-group">
-          <label for="password">Password</label>
-          <div class="password-wrapper">
-            <input type="password" id="password" placeholder="Enter your password" required />
-            <button type="button" class="toggle-password" id="togglePassword" aria-label="Show password">
-              <svg class="eye-icon" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
-              <svg class="eye-off-icon" viewBox="0 0 24 24" style="display:none;"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a20.3 20.3 0 0 1 4.22-5.06M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 7 11 7a20.42 20.42 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-            </button>
-          </div>
+        <div class="access-form" id="registerPane">
+          <form id="registerForm" novalidate>
+            <h1 class="access-title">Register</h1>
+            <p class="access-lead">Create an account in a minute.</p>
+
+            <label class="access-label" for="regName">Full name</label>
+            <input class="access-input" id="regName" type="text" autocomplete="name" maxlength="60" placeholder="Your name" required />
+
+            <label class="access-label" for="regEmail">Email</label>
+            <input class="access-input" id="regEmail" type="email" autocomplete="email" placeholder="you@example.com" required />
+
+            <label class="access-label" for="regPassword">Password</label>
+            <div class="access-field">
+              <input class="access-input has-toggle" id="regPassword" type="password" autocomplete="new-password" maxlength="72" placeholder="At least 8 characters" required />
+              <button type="button" class="access-eye" data-toggle="regPassword" aria-label="Show password"><svg class="icon" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+            <div class="access-hint" id="passwordHint" hidden>
+              <span data-rule="length">8+ characters</span>
+              <span data-rule="letter">A letter</span>
+              <span data-rule="number">A number</span>
+            </div>
+
+            <p class="access-message" id="registerMsg" role="alert"></p>
+            <button type="submit" class="access-btn" id="registerBtn">Create account</button>
+            <p class="access-switch">Already have an account?<button type="button" data-mode="login">Sign in</button></p>
+          </form>
         </div>
 
-        <p class="error-msg" id="errorMsg"></p>
-
-        <button type="submit" class="btn-primary">Login</button>
-      </form>
-
-      <p class="switch-auth">
-        Don't have an account? <a href="register.html">Register here</a>
-      </p>
-    </div>
+        <p class="access-help">Your tasks are private to your account.</p>
+      </section>
+    </main>
   </div>
 
+  <script src="js/config.js"></script>
   <script src="js/api.js"></script>
+  <script src="js/liquid.js"></script>
   <script src="js/auth.js"></script>
 </body>
 </html>

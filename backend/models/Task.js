@@ -7,16 +7,19 @@ const taskSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       required: true,
       ref: "User",
+      index: true,
     },
     title: {
       type: String,
       required: [true, "Task title is required"],
       trim: true,
+      maxlength: 120,
     },
     description: {
       type: String,
       trim: true,
       default: "",
+      maxlength: 1000,
     },
     priority: {
       type: String,
